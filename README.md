@@ -1,5 +1,7 @@
 # Todo Fullstack (Go + PostgreSQL + React + Ant Design + TypeScript)
 
+🌐 **Сайт (GitHub Pages):** https://alexpoland1983.github.io/Helptest/
+
 Полноценный простой todo-лист в одном репозитории:
 - Backend: Go + PostgreSQL
 - Frontend: React + TypeScript + Ant Design
@@ -56,6 +58,23 @@ CI запускается на `push` и `pull_request` в ветку `main`:
 - Backend: `go build`, `go test`
 - Frontend: `npm install`, `npm run build`
 
+## GitHub Pages
+
+Фронтенд автоматически деплоится на GitHub Pages при каждом push в `main`.
+
+**Активация (один раз):**
+1. Перейдите в репозитории: Settings → Pages.
+2. Source: выберите **GitHub Actions**.
+3. Сохраните.
+
+После первого успешного запуска `GitHub Pages` workflow сайт будет доступен по адресу:
+
+➡️ **https://alexpoland1983.github.io/Helptest/**
+
+**Optional Secret:**
+- `PAGES_API_URL` — URL backend API (если есть развёрнутый сервер), например `https://api.todo.example.com`.
+  Без него фронтенд на Pages будет обращаться на `http://localhost:8080` — подходит для демо без бэкенда.
+
 ## Автодеплой (CD)
 
 Добавлен workflow автодеплоя: `.github/workflows/deploy.yml`.
@@ -64,6 +83,14 @@ CI запускается на `push` и `pull_request` в ветку `main`:
 - собирает и пушит Docker-образы backend/frontend в GHCR;
 - копирует `deploy/docker-compose.prod.yml` на сервер;
 - подключается по SSH к VPS и выполняет `docker compose pull && docker compose up -d`.
+
+### Где ссылка на сайт после деплоя
+
+Ссылка на frontend берется из ваших настроек сервера и secrets:
+- если есть домен и reverse proxy, используйте домен из `PROD_FRONTEND_ORIGIN` (например, `https://todo.example.com`);
+- если домен не настроен, frontend доступен напрямую по адресу `http://<VPS_HOST>` (порт `80`).
+
+API backend в базовой конфигурации доступен по адресу `http://<VPS_HOST>:8080`.
 
 ### Какие GitHub Secrets нужно создать
 
