@@ -19,7 +19,8 @@ type Todo = {
   createdAt: string;
 };
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+const configuredApiUrl = (import.meta.env.VITE_API_URL ?? "").trim();
+const API_URL = configuredApiUrl || "http://localhost:8080";
 
 export function App() {
   const [messageApi, contextHolder] = message.useMessage();

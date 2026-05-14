@@ -62,18 +62,48 @@ CI запускается на `push` и `pull_request` в ветку `main`:
 
 Фронтенд автоматически деплоится на GitHub Pages при каждом push в `main`.
 
-**Активация (один раз):**
-1. Перейдите в репозитории: Settings → Pages.
-2. Source: выберите **GitHub Actions**.
-3. Сохраните.
-
 После первого успешного запуска `GitHub Pages` workflow сайт будет доступен по адресу:
 
 ➡️ **https://alexpoland1983.github.io/Helptest/**
 
-**Optional Secret:**
-- `PAGES_API_URL` — URL backend API (если есть развёрнутый сервер), например `https://api.todo.example.com`.
-  Без него фронтенд на Pages будет обращаться на `http://localhost:8080` — подходит для демо без бэкенда.
+### Полная настройка: чтобы работал frontend на Pages + backend API
+
+Важно: GitHub Pages хостит только frontend (статические файлы). Backend и PostgreSQL должны работать отдельно (у вас уже есть деплой через `.github/workflows/deploy.yml` на VPS).
+
+1. Включите Pages в репозитории:
+  - GitHub → Settings → Pages
+  - Source: **GitHub Actions**
+
+2. Добавьте secrets в GitHub:
+  - GitHub → Settings → Secrets and variables → Actions → New repository secret
+  - `PAGES_API_URL` = публичный URL backend API, например `http://YOUR_VPS_IP:8080`
+  - Альтернатива: если `PAGES_API_URL` не задан, workflow возьмет `PROD_API_URL`
+
+3. Для backend CORS задайте правильный origin:
+  - `PROD_FRONTEND_ORIGIN` = `https://alexpoland1983.github.io`
+  - Это важно: указывать нужно именно origin без `/Helptest/`
+
+4. Убедитесь, что backend доступен извне:
+  - Health должен открываться: `http://YOUR_VPS_IP:8080/api/health`
+  - Если не открывается, проверьте firewall/security group для порта `8080`
+
+5. Запустите workflows:
+  - push в `main` (или вручную Run workflow)
+  - должен пройти `Deploy` (backend)
+  - должен пройти `GitHub Pages` (frontend)
+
+6. Проверьте итог:
+  - сайт: `https://alexpoland1983.github.io/Helptest/`
+  - в браузере создайте todo: запросы должны идти на `PAGES_API_URL`
+
+### Быстрый чек-лист проблем
+
+- Открывается README вместо приложения:
+  Pages Source не на GitHub Actions.
+- Открывается frontend, но список не грузится:
+  неверный `PAGES_API_URL` или backend недоступен по сети.
+- Ошибка CORS в DevTools:
+  неправильный `PROD_FRONTEND_ORIGIN`.
 
 ## Автодеплой (CD)
 

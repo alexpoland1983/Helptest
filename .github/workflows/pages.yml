@@ -35,7 +35,7 @@ jobs:
       - name: Build
         env:
           VITE_BASE: /Helptest/
-          VITE_API_URL: ${{ secrets.PAGES_API_URL }}
+          VITE_API_URL: ${{ secrets.PAGES_API_URL || secrets.PROD_API_URL }}
         run: npm run build
 
       - name: Upload artifact
